@@ -9,6 +9,7 @@ import QuranRadio from './pages/QuranRadio';
 import Premium from './pages/Premium';
 import Settings from './pages/Settings';
 import DreamInterpretation from './pages/DreamInterpretation';
+import DovizKuru from './DovizKuru';
 
 export default function App() {
   const refreshUser = useAuthStore(s => s.refreshUser);
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/premium"  element={<Premium />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/dream"    element={<DreamInterpretation />} />
+        <Route path="/doviz"    element={<DovizKuru />} />
         <Route path="*"         element={<Navigate to="/" replace />} />
       </Routes>
       <NavBar />

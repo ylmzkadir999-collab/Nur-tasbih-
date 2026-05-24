@@ -8,6 +8,7 @@ const links = [
   { to: '/quran',   icon: '📖', label: 'Kuran'     },
   { to: '/premium', icon: '✦',  label: 'Premium'   },
   { to: '/dream',   icon: '🌙', label: 'Rüya'     },
+  { to: '/doviz',   icon: '💱', label: 'Döviz'    },
   { to: '/settings',icon: '⚙️', label: 'Ayarlar'  },
 ];
 
