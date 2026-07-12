@@ -1,0 +1,53 @@
+name: 🤖 Android APK Build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: 📱 APK Derle
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları yükle
+        run: npm ci --prefer-offline
+
+      - name: Web build al
+        env:
+          # Repo Settings → Variables altında VITE_API_URL tanımlarsan o kullanılır
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.nurtasbih.com' }}
+        run: npm run build
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Debug APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nur-tasbih-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

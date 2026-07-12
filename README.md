@@ -20,32 +20,86 @@
 | ☁️ Bulut Senkron | ❌ | ✅ |
 
 ## 🛠️ Stack
+
+```
 Frontend  → React + Vite + Capacitor (Android)
 Backend   → Node.js + Express + SQLite
 Ödeme     → İyzico (Türkiye)
 AI        → Claude API (Anthropic)
 Deploy    → Railway + Vercel
-## 📱 Boyut
+```
 
-**~2MB APK** — Play Store'da rakipler 40MB+
+## 📁 Proje Yapısı
+
+```
+├── src/                  # React frontend
+│   ├── components/       # NavBar, Beads, DhikrPicker...
+│   ├── pages/            # Home, Tasbih, PrayerTimes...
+│   ├── hooks/            # usePrayerTimes, useQibla, useSound...
+│   └── utils/            # Temalar
+├── public/               # İkonlar, manifest, service worker
+├── android/              # Capacitor Android projesi
+├── routes/               # Express API rotaları
+├── middleware/           # Auth, rate limit, validasyon
+└── server.js             # Backend giriş noktası
+```
 
 ## 🚀 Kurulum
 
 ```bash
-# Backend
-cd backend && npm install
-cp .env.example .env  # doldurun
-node server.js
+npm install
+cp .env.example .env   # değerleri doldurun
 
-# Frontend  
-cd frontend && npm install
+# Backend (port 3001)
 npm run dev
-📦 Android APK
-npm run build
-npx cap sync android
-npx cap open android  # Android Studio → Build
-💰 Fiyatlandırma
-Ücretsiz (reklam destekli)
-Premium ₺49/ay veya ₺349/yıl
+
+# Frontend (port 5173, /api istekleri backend'e proxy'lenir)
+npm run dev:client
+```
+
+## 📱 Android APK
+
+### Yol 1 — GitHub Actions (önerilen, kurulum gerektirmez)
+
+Her push'ta `🤖 Android APK Build` workflow'u otomatik çalışır ve debug APK üretir:
+
+1. GitHub'da **Actions** sekmesine git
+2. En son **🤖 Android APK Build** çalışmasını aç
+3. **Artifacts** bölümünden `nur-tasbih-debug-apk` dosyasını indir
+4. APK'yı telefonuna atıp kur (bilinmeyen kaynaklara izin ver)
+
+> API adresini değiştirmek için repo **Settings → Secrets and variables → Actions → Variables** altında `VITE_API_URL` tanımla (varsayılan: `https://api.nurtasbih.com`).
+
+### Yol 2 — Yerel derleme (Android Studio)
+
+```bash
+# Web build + Android'e senkronla
+npm run android:sync
+
+# Android Studio'da aç → Build → Build APK(s)
+npm run android:open
+
+# veya komut satırından:
+cd android && ./gradlew assembleDebug
+# çıktı: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Gereksinimler: Android Studio (veya Android SDK + JDK 21).
+
+### Play Store için imzalı sürüm
+
+```bash
+cd android && ./gradlew bundleRelease   # .aab üretir
+```
+
+Release imzalama için `android/app/build.gradle` içinde `signingConfig` tanımlaman gerekir
+([Capacitor dokümanı](https://capacitorjs.com/docs/android/deploying-to-google-play)).
+
+## 💰 Fiyatlandırma
+
+- Ücretsiz (reklam destekli)
+- Premium ₺49/ay veya ₺349/yıl
+
 Ramazan 2026 · İstanbul 🇹🇷
+
 ---

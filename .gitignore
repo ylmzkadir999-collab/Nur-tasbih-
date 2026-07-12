@@ -1,0 +1,16 @@
+# Bağımlılıklar
+node_modules/
+
+# Build çıktıları
+dist/
+
+# Veritabanı
+*.db
+*.db-journal
+
+# Loglar
+*.log
+logs/
+
+# İşletim sistemi
+.DS_Store
