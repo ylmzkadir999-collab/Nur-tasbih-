@@ -5,7 +5,7 @@ import { useSound, vibrate } from '../hooks/useSound';
 import { THEMES } from '../utils/themes';
 import Beads from '../components/Beads';
 import DhikrPicker from '../components/DhikrPicker';
-import AdBanner from '../components/AdBanner';
+import { VolumeOnIcon, VolumeOffIcon, VibrateIcon, FlameIcon } from '../components/Icons';
 
 const SYNC_BATCH = 25;
 
@@ -99,10 +99,12 @@ export default function TasbihPage() {
           {[
             { label: 'Bugün',  value: dailyCount.toLocaleString('tr') },
             { label: 'Toplam', value: totalCount.toLocaleString('tr') },
-            { label: 'Seri',   value: `${streakDays}🔥` },
-          ].map(({ label, value }) => (
+            { label: 'Seri',   value: streakDays, flame: true },
+          ].map(({ label, value, flame }) => (
             <div key={label} style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: theme.counter }}>{value}</div>
+              <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, color: theme.counter, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                {value}{flame && <span style={{ color: theme.accent, display: 'flex' }}><FlameIcon size={16} /></span>}
+              </div>
               <div style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 9, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{label}</div>
             </div>
           ))}
@@ -110,7 +112,7 @@ export default function TasbihPage() {
       </div>
 
       {/* Bead visual + tap zone */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1, paddingBottom: 180, paddingTop: 12 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', zIndex: 1, paddingBottom: 'calc(190px + var(--ad-h, 0px))', paddingTop: 12 }}>
 
         {/* Arabic dhikr */}
         <motion.div
@@ -152,18 +154,19 @@ export default function TasbihPage() {
         </motion.p>
       </div>
 
-      {/* Bottom controls */}
+      {/* Bottom controls — navbar ve reklam banner'ının üstünde durur */}
       <div
-        style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 20 }}
+        style={{
+          position: 'fixed', left: 0, right: 0, zIndex: 20,
+          bottom: 'calc(var(--nav-h, 56px) + var(--ad-h, 0px) + env(safe-area-inset-bottom))',
+        }}
         onClick={e => e.stopPropagation()}
       >
-        <AdBanner position="bottom" />
         <div style={{
           background: 'rgba(6,6,15,0.92)',
           borderTop: '1px solid rgba(255,255,255,0.05)',
           backdropFilter: 'blur(20px)',
-          padding: '12px 16px',
-          paddingBottom: 'calc(12px + env(safe-area-inset-bottom))',
+          padding: '10px 16px 12px',
         }}>
           {/* Dhikr picker */}
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
@@ -189,13 +192,13 @@ export default function TasbihPage() {
             </button>
 
             {/* Sound */}
-            <button onClick={toggleSound} style={{ padding: '11px 14px', borderRadius: 12, cursor: 'pointer', background: theme.btnBg, border: `1px solid ${theme.btnBorder}`, color: soundEnabled ? theme.accent : 'rgba(255,255,255,0.2)' }}>
-              {soundEnabled ? '🔊' : '🔇'}
+            <button onClick={toggleSound} style={{ display: 'flex', alignItems: 'center', padding: '11px 14px', borderRadius: 12, cursor: 'pointer', background: theme.btnBg, border: `1px solid ${theme.btnBorder}`, color: soundEnabled ? theme.accent : 'rgba(255,255,255,0.25)' }}>
+              {soundEnabled ? <VolumeOnIcon size={16} /> : <VolumeOffIcon size={16} />}
             </button>
 
             {/* Vibrate */}
-            <button onClick={toggleVibration} style={{ padding: '11px 14px', borderRadius: 12, cursor: 'pointer', background: theme.btnBg, border: `1px solid ${theme.btnBorder}`, color: vibrationEnabled ? theme.accent : 'rgba(255,255,255,0.2)' }}>
-              📳
+            <button onClick={toggleVibration} style={{ display: 'flex', alignItems: 'center', padding: '11px 14px', borderRadius: 12, cursor: 'pointer', background: theme.btnBg, border: `1px solid ${theme.btnBorder}`, color: vibrationEnabled ? theme.accent : 'rgba(255,255,255,0.25)' }}>
+              <VibrateIcon size={16} />
             </button>
           </div>
         </div>

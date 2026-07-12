@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useDailyAyah } from '../hooks/useDailyAyah';
 import { useAuthStore, useTasbihStore } from '../store';
 import { useFavorites } from '../hooks/useFavorites';
-import AdBanner from '../components/AdBanner';
+import { FlameIcon, BeadsIcon, StarIcon } from '../components/Icons';
 
 function Stat({ label, value, color }) {
   return (
@@ -114,7 +114,11 @@ export default function Home() {
         <div style={{ width: 1, background: 'rgba(255,255,255,0.07)' }} />
         <Stat label="Toplam"  value={totalCount.toLocaleString('tr')} />
         <div style={{ width: 1, background: 'rgba(255,255,255,0.07)' }} />
-        <Stat label="Seri"    value={`${streakDays}🔥`} />
+        <Stat label="Seri" value={
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            {streakDays}<span style={{ color: '#f5b800', display: 'flex' }}><FlameIcon size={20} /></span>
+          </span>
+        } />
       </motion.div>
 
       {/* CTA */}
@@ -125,7 +129,8 @@ export default function Home() {
         style={{ padding: '20px 16px', position: 'relative', zIndex: 1 }}
       >
         <Link to="/tasbih" style={{
-          display: 'block', width: '100%', textAlign: 'center',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
+          width: '100%',
           padding: '16px 0', borderRadius: 14,
           background: 'linear-gradient(135deg, rgba(245,184,0,0.15), rgba(245,184,0,0.08))',
           border: '1px solid rgba(245,184,0,0.3)',
@@ -135,7 +140,7 @@ export default function Home() {
           textDecoration: 'none',
           boxShadow: '0 0 30px rgba(245,184,0,0.08)',
         }}>
-          📿 Tesbihe Başla
+          <BeadsIcon size={20} /> Tesbihe Başla
         </Link>
       </motion.div>
 
@@ -170,18 +175,16 @@ export default function Home() {
                   {ayah.surah} · {ayah.verse}
                 </div>
               )}
-              <button onClick={handleFavAyah} style={{ marginTop: 12, padding: '6px 14px', borderRadius: 20, border: 'none', cursor: 'pointer', background: 'rgba(245,184,0,0.08)', color: 'rgba(245,184,0,0.6)', fontFamily: "'DM Sans', sans-serif", fontSize: 11 }}>
-                ☆ Favori
+              <button onClick={handleFavAyah} style={{ marginTop: 12, padding: '6px 14px', borderRadius: 20, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(245,184,0,0.08)', color: 'rgba(245,184,0,0.6)', fontFamily: "'DM Sans', sans-serif", fontSize: 11 }}>
+                <StarIcon size={12} /> Favori
               </button>
             </>
           ) : null}
         </div>
       </motion.div>
 
-      {/* Ad */}
-      <div style={{ marginTop: 'auto', paddingBottom: 80, position: 'relative', zIndex: 1 }}>
-        <AdBanner position="inline" />
-      </div>
+      {/* Navbar + reklam banner'ı için alt boşluk */}
+      <div style={{ paddingBottom: 'calc(76px + var(--ad-h, 0px))' }} />
     </div>
   );
 }

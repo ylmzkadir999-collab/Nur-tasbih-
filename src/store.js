@@ -36,18 +36,23 @@ export const useAuthStore = create(
     (set, get) => ({
       token: null,
       user: null,
+      // Google Play aboneligi (cihaz bazli, hesap gerektirmez).
+      // Play Billing onaylayinca setPlayPremium(expiry) ile set edilir.
+      playPremiumExpiry: null,
 
-      // isPremium her zaman backend'den gelen user objesine bakar.
-      // localStorage'daki user.subscription_status degistirilse bile
-      // refreshUser() cagrildiginda backend gercek degeri yazar.
+      // isPremium: Google Play aboneligi VEYA backend'den gelen premium durumu.
       isPremium: () => {
-        const user = get().user;
+        const now = Math.floor(Date.now() / 1000);
+        const { playPremiumExpiry, user } = get();
+        if (playPremiumExpiry && playPremiumExpiry > now) return true;
         if (!user) return false;
         if (user.subscription_status !== 'premium') return false;
         // Expire kontrolu client-side (kesin sonuc refreshUser'dan gelir)
-        if (user.subscription_expiry && user.subscription_expiry < Math.floor(Date.now() / 1000)) return false;
+        if (user.subscription_expiry && user.subscription_expiry < now) return false;
         return true;
       },
+
+      setPlayPremium: (expiry) => set({ playPremiumExpiry: expiry }),
 
       isLoggedIn: () => !!get().token,
 
@@ -93,8 +98,8 @@ export const useAuthStore = create(
       // Tema secimi — backend'e kaydeder, backend reddederse calismaz
       setThemeSecure: async (theme) => {
         const { token } = get();
-        if (!token && PREMIUM_THEMES.includes(theme)) {
-          throw new Error('Premium tema için giriş yapmalısınız');
+        if (!token && PREMIUM_THEMES.includes(theme) && !get().isPremium()) {
+          throw new Error('Premium tema için Premium abonelik gerekiyor');
         }
         if (token) {
           // Backend dogrular: premium degil + premium tema → 403 firlatir
@@ -114,8 +119,10 @@ export const useAuthStore = create(
     }),
     {
       name: 'nur-auth',
-      // token persist edilir ama user her zaman refreshUser ile tazedir
-      partialize: (s) => ({ token: s.token, user: s.user }),
+      // token persist edilir ama user her zaman refreshUser ile tazedir.
+      // playPremiumExpiry persist edilir; uygulama acilisinda Play Billing
+      // aboneligi yeniden dogrulayip gunceller.
+      partialize: (s) => ({ token: s.token, user: s.user, playPremiumExpiry: s.playPremiumExpiry }),
     }
   )
 );

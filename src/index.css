@@ -1,6 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+:root {
+  /* Alt navigasyon yüksekliği ve aktif reklam banner yüksekliği.
+     --ad-h, AdBanner tarafından reklam görünürken 50px yapılır. */
+  --nav-h: 56px;
+  --ad-h: 0px;
+}
 
 @layer base {
   html { font-family: 'DM Sans', sans-serif; }
@@ -46,6 +49,9 @@
   0%,100% { transform: scaleY(0.4); opacity: 0.7; }
   50%      { transform: scaleY(1.4); opacity: 1; }
 }
+
+/* Loading spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
 
 /* Ripple burst on tap */
 @keyframes rippleBurst {

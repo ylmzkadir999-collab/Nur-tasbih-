@@ -24,6 +24,12 @@
 
         </activity>
 
+        <!-- AdMob uygulama kimliği (varsayılan: Google test kimliği).
+             Gerçek kimlik için res/values/strings.xml içindeki admob_app_id'yi değiştirin. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="@string/admob_app_id" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

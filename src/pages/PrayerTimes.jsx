@@ -5,14 +5,18 @@ import { useQibla } from '../hooks/useQibla';
 import { useLocation } from '../hooks/useLocation';
 import { useTasbihStore } from '../store';
 import { THEMES } from '../utils/themes';
+import {
+  MoonIcon, SunriseIcon, SunIcon, SunLowIcon, SunsetIcon, NightIcon,
+  MosqueIcon, CompassIcon, PinIcon, GpsIcon, CheckIcon,
+} from '../components/Icons';
 
 const PRAYER_ICONS = {
-  Fajr:    '🌙',
-  Sunrise: '🌅',
-  Dhuhr:   '☀️',
-  Asr:     '🌤',
-  Maghrib: '🌇',
-  Isha:    '🌃',
+  Fajr:    MoonIcon,
+  Sunrise: SunriseIcon,
+  Dhuhr:   SunIcon,
+  Asr:     SunLowIcon,
+  Maghrib: SunsetIcon,
+  Isha:    NightIcon,
 };
 
 const PRAYER_ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -38,7 +42,7 @@ export default function PrayerTimes() {
     <div style={{
       minHeight: '100dvh',
       background: theme.bg,
-      paddingBottom: 90,
+      paddingBottom: 'calc(76px + var(--ad-h, 0px))',
     }}>
       <div className="stars" />
 
@@ -64,21 +68,22 @@ export default function PrayerTimes() {
               fontFamily: "'DM Sans', sans-serif", fontSize: 12, cursor: 'pointer',
             }}
           >
-            📍 {location?.city || 'Şehir Seç'}
+            <PinIcon size={13} /> {location?.city || 'Şehir Seç'}
           </button>
         </div>
 
         {/* Tab bar */}
         <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,0.04)', borderRadius: 12, padding: 4 }}>
-          {[['vakitler', '🕌 Vakitler'], ['kıble', '🧭 Kıble']].map(([id, label]) => (
+          {[['vakitler', 'Vakitler', MosqueIcon], ['kıble', 'Kıble', CompassIcon]].map(([id, label, Icon]) => (
             <button key={id} onClick={() => setActiveTab(id)} style={{
               flex: 1, padding: '9px 0', borderRadius: 9, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7,
               background: activeTab === id ? `${accent}18` : 'transparent',
               border: `1px solid ${activeTab === id ? `${accent}35` : 'transparent'}`,
               color: activeTab === id ? accent : 'rgba(255,255,255,0.4)',
               fontFamily: "'DM Sans', sans-serif", fontSize: 13, transition: 'all 0.2s',
             }}>
-              {label}
+              <Icon size={15} /> {label}
             </button>
           ))}
         </div>
@@ -110,7 +115,7 @@ export default function PrayerTimes() {
                 color: accent, cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", fontSize: 13,
               }}
             >
-              📡 {locLoading ? 'Konum alınıyor...' : 'GPS ile Otomatik Tespit'}
+              <GpsIcon size={15} /> {locLoading ? 'Konum alınıyor...' : 'GPS ile Otomatik Tespit'}
             </button>
             {/* Şehirler */}
             <div style={{ maxHeight: 260, overflowY: 'auto' }}>
@@ -123,7 +128,7 @@ export default function PrayerTimes() {
                   cursor: 'pointer', fontFamily: "'DM Sans', sans-serif", fontSize: 13, textAlign: 'left',
                 }}>
                   {city.name}
-                  {location?.city === city.name && <span style={{ marginLeft: 'auto', fontSize: 10 }}>✓</span>}
+                  {location?.city === city.name && <span style={{ marginLeft: 'auto', display: 'flex' }}><CheckIcon size={12} /></span>}
                 </button>
               ))}
             </div>
@@ -146,7 +151,7 @@ export default function PrayerTimes() {
               borderRadius: 20, marginTop: 8,
             }}
           >
-            <div style={{ fontSize: 48, marginBottom: 16 }}>🕌</div>
+            <div style={{ color: accent, opacity: 0.7, display: 'flex', justifyContent: 'center', marginBottom: 16 }}><MosqueIcon size={44} /></div>
             <p style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 20, color: 'rgba(255,255,255,0.6)', margin: '0 0 20px' }}>
               Namaz vakitleri için konum seçin
             </p>
@@ -155,11 +160,12 @@ export default function PrayerTimes() {
               disabled={locLoading}
               style={{
                 padding: '12px 24px', borderRadius: 12, cursor: 'pointer',
+                display: 'inline-flex', alignItems: 'center', gap: 8,
                 background: `${accent}18`, border: `1px solid ${accent}40`,
                 color: accent, fontFamily: "'DM Sans', sans-serif", fontSize: 14,
               }}
             >
-              {locLoading ? '📡 Alınıyor...' : '📡 Konumumu Kullan'}
+              <GpsIcon size={15} /> {locLoading ? 'Alınıyor...' : 'Konumumu Kullan'}
             </button>
             {locError && <p style={{ marginTop: 10, fontSize: 12, color: '#f06060', fontFamily: "'DM Sans', sans-serif" }}>{locError}</p>}
           </motion.div>
@@ -184,8 +190,8 @@ export default function PrayerTimes() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: accent, fontWeight: 600, lineHeight: 1 }}>
-                      {PRAYER_ICONS[data.next.key]} {data.next.name}
+                    <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 30, color: accent, fontWeight: 600, lineHeight: 1, display: 'flex', alignItems: 'center', gap: 10 }}>
+                      {React.createElement(PRAYER_ICONS[data.next.key], { size: 26 })} {data.next.name}
                     </div>
                     <div style={{ fontFamily: "'DM Mono', monospace", fontSize: 22, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>
                       {data.next.time}
@@ -230,7 +236,9 @@ export default function PrayerTimes() {
                           background: isNext ? `${accent}0a` : 'transparent',
                         }}
                       >
-                        <span style={{ fontSize: 20, width: 28, textAlign: 'center' }}>{PRAYER_ICONS[key]}</span>
+                        <span style={{ width: 28, display: 'flex', justifyContent: 'center', color: isNext ? accent : 'rgba(255,255,255,0.45)' }}>
+                          {React.createElement(PRAYER_ICONS[key], { size: 19 })}
+                        </span>
                         <span style={{ flex: 1, fontFamily: "'DM Sans', sans-serif", fontSize: 14, color: isNext ? accent : 'rgba(255,255,255,0.7)', fontWeight: isNext ? 500 : 400 }}>
                           {PRAYER_NAMES[key]}
                         </span>
@@ -350,10 +358,11 @@ export default function PrayerTimes() {
                 {!hasCompass && !permissionDenied && (
                   <button onClick={requestCompass} style={{
                     padding: '10px 20px', borderRadius: 12, cursor: 'pointer',
+                    display: 'inline-flex', alignItems: 'center', gap: 8,
                     background: `${accent}10`, border: `1px solid ${accent}30`,
                     color: accent, fontFamily: "'DM Sans', sans-serif", fontSize: 13,
                   }}>
-                    🧭 Canlı Pusula Aç
+                    <CompassIcon size={15} /> Canlı Pusula Aç
                   </button>
                 )}
                 {hasCompass && (

@@ -10,6 +10,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuran } from '../hooks/useQuran';
 import { useFavorites } from '../hooks/useFavorites';
+import { BookIcon, SearchIcon, StarIcon } from '../components/Icons';
 
 // ─── Renk Paleti ─────────────────────────────────────────────────────────────
 const C = {
@@ -93,7 +94,7 @@ export default function QuranRadio() {
 
   // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100dvh', background: C.bg, paddingBottom: 90 }}>
+    <div style={{ minHeight: '100dvh', background: C.bg, paddingBottom: 'calc(76px + var(--ad-h, 0px))' }}>
       {/* Toast */}
       {favToast && (
         <div style={{ position: 'fixed', top: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 200, background: 'rgba(14,14,44,0.95)', border: '1px solid rgba(245,184,0,0.3)', color: C.gold, fontFamily: ff.ui, fontSize: 13, padding: '10px 20px', borderRadius: 20, pointerEvents: 'none' }}>
@@ -136,7 +137,7 @@ export default function QuranRadio() {
 
       {/* ── Mod seçici ── */}
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', gap: 8, padding: '0 16px 16px' }}>
-        {[['sure', '📖 Sure Modu'], ['hatim', '🔄 Hatim Modu']].map(([m, label]) => (
+        {[['sure', 'Sure Modu'], ['hatim', 'Hatim Modu']].map(([m, label]) => (
           <button key={m} onClick={() => { q.setMode(m); if (m === 'hatim') q.resumeHatim(); }}
             style={{
               flex: 1, padding: '10px 0', borderRadius: 12, cursor: 'pointer',
@@ -156,7 +157,7 @@ export default function QuranRadio() {
         {q.mode === 'hatim' && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             style={{ position: 'relative', zIndex: 1, margin: '0 16px 14px', padding: '12px 16px', borderRadius: 12, background: C.card, border: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span style={{ fontSize: 22 }}>📜</span>
+            <span style={{ display: 'flex', color: C.gold }}><BookIcon size={20} /></span>
             <div style={{ flex: 1 }}>
               <div style={{ fontFamily: ff.ui, fontSize: 11, color: C.muted, marginBottom: 4 }}>
                 Hatim İlerlemeniz
@@ -177,7 +178,7 @@ export default function QuranRadio() {
 
       {/* ── Tab bar ── */}
       <div style={{ position: 'relative', zIndex: 1, display: 'flex', margin: '0 16px 16px', borderRadius: 12, background: C.card, border: `1px solid ${C.border}`, overflow: 'hidden' }}>
-        {[['player', '▶ Oynatıcı'], ['sureler', '☰ Sureler']].map(([t, label]) => (
+        {[['player', 'Oynatıcı'], ['sureler', 'Sureler']].map(([t, label]) => (
           <button key={t} onClick={() => setTab(t)} style={{
             flex: 1, padding: '11px 0', border: 'none', cursor: 'pointer',
             fontFamily: ff.ui, fontSize: 12, fontWeight: 600,
@@ -268,7 +269,10 @@ export default function QuranRadio() {
                       color: fav.isFavorite(q.currentSure, q.currentAyah) ? C.gold : C.muted,
                       fontFamily: ff.ui, fontSize: 12, transition: 'all 0.15s',
                     }}>
-                      {fav.isFavorite(q.currentSure, q.currentAyah) ? '⭐ Favorilerde' : '☆ Favori'}
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <StarIcon size={12} filled={fav.isFavorite(q.currentSure, q.currentAyah)} />
+                        {fav.isFavorite(q.currentSure, q.currentAyah) ? 'Favorilerde' : 'Favori'}
+                      </span>
                     </button>
                     <button onClick={handleShare} style={{
                       padding: '7px 14px', borderRadius: 20, cursor: 'pointer', border: 'none',
@@ -303,20 +307,26 @@ export default function QuranRadio() {
 
             {/* Önceki */}
             <button onClick={q.prevAyah} disabled={q.currentSure === 1 && q.currentAyah === 1}
-              style={{ width: 48, height: 48, borderRadius: '50%', border: `1px solid ${C.dim}`, background: 'transparent', color: C.muted, fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: (q.currentSure === 1 && q.currentAyah === 1) ? 0.3 : 1 }}>
-              ⏮
+              style={{ width: 48, height: 48, borderRadius: '50%', border: `1px solid ${C.dim}`, background: 'transparent', color: C.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: (q.currentSure === 1 && q.currentAyah === 1) ? 0.3 : 1 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg>
             </button>
 
             {/* Çal/Duraklat */}
             <button onClick={q.togglePlay}
-              style={{ width: 68, height: 68, borderRadius: '50%', border: `2px solid ${C.gold}`, background: C.goldD, color: C.gold, fontSize: 26, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 24px rgba(245,184,0,0.2)`, transition: 'all 0.2s' }}>
-              {q.isLoading ? '⏳' : q.isPlaying ? '⏸' : '▶'}
+              style={{ width: 68, height: 68, borderRadius: '50%', border: `2px solid ${C.gold}`, background: C.goldD, color: C.gold, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 24px rgba(245,184,0,0.2)`, transition: 'all 0.2s' }}>
+              {q.isLoading ? (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ animation: 'spin 1s linear infinite' }}><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+              ) : q.isPlaying ? (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+              ) : (
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              )}
             </button>
 
             {/* Sonraki */}
             <button onClick={q.nextAyah}
-              style={{ width: 48, height: 48, borderRadius: '50%', border: `1px solid ${C.dim}`, background: 'transparent', color: C.muted, fontSize: 18, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              ⏭
+              style={{ width: 48, height: 48, borderRadius: '50%', border: `1px solid ${C.dim}`, background: 'transparent', color: C.muted, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10-7z"/></svg>
             </button>
           </div>
 
@@ -343,8 +353,8 @@ export default function QuranRadio() {
                 fontFamily: ff.ui, fontSize: 13, outline: 'none',
               }}
             />
-            <span style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: C.muted, fontSize: 14 }}>
-              🔍
+            <span style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: C.muted, display: 'flex' }}>
+              <SearchIcon size={15} />
             </span>
           </div>
 

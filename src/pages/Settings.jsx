@@ -4,6 +4,11 @@ import { THEMES } from '../utils/themes';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import NotificationSettings from '../components/NotificationSettings';
+import {
+  UserIcon, SparkleIcon, LogoutIcon, PaletteIcon, LockIcon, KeyIcon,
+  TrashIcon, VolumeOnIcon, VibrateIcon, MoonIcon, BookIcon, MicIcon,
+  ChevronUpIcon, ChevronDownIcon,
+} from '../components/Icons';
 
 function Section({ title, children }) {
   return (
@@ -19,7 +24,7 @@ function Section({ title, children }) {
 function Row({ icon, label, children, onClick, last }) {
   return (
     <div onClick={onClick} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderBottom: last ? 'none' : '1px solid rgba(255,255,255,0.04)', cursor: onClick ? 'pointer' : 'default' }}>
-      <span style={{ fontSize: 18 }}>{icon}</span>
+      <span style={{ display: 'flex', color: 'rgba(245,184,0,0.75)' }}>{icon}</span>
       <span style={{ flex: 1, fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: '#c0c0d8' }}>{label}</span>
       {children}
     </div>
@@ -129,7 +134,7 @@ export default function Settings() {
   });
 
   return (
-    <div style={{ minHeight: '100dvh', background: '#06060f', padding: '24px 16px 100px' }}>
+    <div style={{ minHeight: '100dvh', background: '#06060f', padding: '24px 16px', paddingBottom: 'calc(80px + var(--ad-h, 0px))' }}>
       <div className="stars" />
       <div style={{ position: 'relative', zIndex: 1, maxWidth: 480, margin: '0 auto' }}>
         <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 26, fontWeight: 400, color: '#f5b800', marginBottom: 24 }}>Ayarlar</h1>
@@ -137,17 +142,17 @@ export default function Settings() {
         {/* Auth */}
         {user ? (
           <Section title="Hesap">
-            <Row icon="👤" label={user.email}>
+            <Row icon={<UserIcon size={17} />} label={user.email}>
               <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: isPremium() ? '#f5b800' : 'rgba(255,255,255,0.3)', background: isPremium() ? 'rgba(245,184,0,0.1)' : 'rgba(255,255,255,0.05)', padding: '3px 8px', borderRadius: 10 }}>
                 {isPremium() ? '✦ Premium' : 'Ücretsiz'}
               </span>
             </Row>
             {!isPremium() && (
-              <Row icon="✦" label="Premium'a Geç" onClick={() => navigate('/premium')}>
+              <Row icon={<SparkleIcon size={17} />} label="Premium'a Geç" onClick={() => navigate('/premium')}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
               </Row>
             )}
-            <Row icon="🚪" label="Çıkış Yap" onClick={logout} last>
+            <Row icon={<LogoutIcon size={17} />} label="Çıkış Yap" onClick={logout} last>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,100,80,0.6)" strokeWidth="2"><path d="M9 18l6-6-6-6"/></svg>
             </Row>
           </Section>
@@ -189,7 +194,7 @@ export default function Settings() {
             const isActive  = themeId === t.id;
             const isLoading = themeLoading === t.id;
             return (
-              <Row key={t.id} icon={isLoading ? '⏳' : locked ? '🔒' : '🎨'} label={t.name}
+              <Row key={t.id} icon={locked ? <LockIcon size={17} /> : <span style={{ display: 'flex', opacity: isLoading ? 0.4 : 1 }}><PaletteIcon size={17} /></span>} label={t.name}
                 last={i === arr.length - 1}
                 onClick={() => handleThemeSelect(t)}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -209,26 +214,27 @@ export default function Settings() {
               </Row>
             );
           })}
-          <div style={{ padding: '10px 16px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, color: 'rgba(255,255,255,0.2)', margin: 0 }}>
-              🔒 Tema seçimi sunucuda doğrulanır — bypass edilemez
+          <div style={{ padding: '10px 16px', borderTop: '1px solid rgba(255,255,255,0.04)', display: 'flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,0.2)' }}>
+            <LockIcon size={12} />
+            <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, margin: 0 }}>
+              Premium temalar abonelikle açılır
             </p>
           </div>
         </Section>
 
         {/* Bildirimler */}
         <Section title="Bildirimler">
-          <NotificationSettings accent={theme?.accent || '#f5b800'} />
+          <NotificationSettings accent={(THEMES[themeId] || THEMES.black).accent || '#f5b800'} />
         </Section>
 
         {/* Ses & Titreşim */}
         <Section title="Ses & Titreşim">
-          <Row icon="🔊" label="Tık Sesi" onClick={toggleSound}>
+          <Row icon={<VolumeOnIcon size={17} />} label="Tık Sesi" onClick={toggleSound}>
             <div style={{ width: 40, height: 22, borderRadius: 11, background: soundEnabled ? 'rgba(245,184,0,0.3)' : 'rgba(255,255,255,0.08)', border: `1px solid ${soundEnabled ? 'rgba(245,184,0,0.4)' : 'rgba(255,255,255,0.1)'}`, position: 'relative', transition: 'all 0.2s' }}>
               <div style={{ position: 'absolute', top: 2, left: soundEnabled ? 20 : 2, width: 16, height: 16, borderRadius: '50%', background: soundEnabled ? '#f5b800' : 'rgba(255,255,255,0.3)', transition: 'left 0.2s' }} />
             </div>
           </Row>
-          <Row icon="📳" label="Titreşim" onClick={toggleVibration} last>
+          <Row icon={<VibrateIcon size={17} />} label="Titreşim" onClick={toggleVibration} last>
             <div style={{ width: 40, height: 22, borderRadius: 11, background: vibrationEnabled ? 'rgba(245,184,0,0.3)' : 'rgba(255,255,255,0.08)', border: `1px solid ${vibrationEnabled ? 'rgba(245,184,0,0.4)' : 'rgba(255,255,255,0.1)'}`, position: 'relative', transition: 'all 0.2s' }}>
               <div style={{ position: 'absolute', top: 2, left: vibrationEnabled ? 20 : 2, width: 16, height: 16, borderRadius: '50%', background: vibrationEnabled ? '#f5b800' : 'rgba(255,255,255,0.3)', transition: 'left 0.2s' }} />
             </div>
@@ -238,9 +244,9 @@ export default function Settings() {
         {/* Şifre Değiştir */}
         {token && (
           <Section title="Güvenlik">
-            <Row icon="🔑" label="Şifre Değiştir" onClick={() => setShowPwChange(v => !v)}>
-              <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, color: 'rgba(255,255,255,0.3)' }}>
-                {showPwChange ? '▲' : '▼'}
+            <Row icon={<KeyIcon size={17} />} label="Şifre Değiştir" onClick={() => setShowPwChange(v => !v)}>
+              <span style={{ display: 'flex', color: 'rgba(255,255,255,0.3)' }}>
+                {showPwChange ? <ChevronUpIcon size={14} /> : <ChevronDownIcon size={14} />}
               </span>
             </Row>
             {showPwChange && (
@@ -260,7 +266,7 @@ export default function Settings() {
                 </button>
               </div>
             )}
-            <Row icon="🗑" label="Hesabı Sil" onClick={() => setShowDeleteModal(true)} last>
+            <Row icon={<TrashIcon size={17} />} label="Hesabı Sil" onClick={() => setShowDeleteModal(true)} last>
               <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 11, color: '#f06060' }}>Kalıcı</span>
             </Row>
           </Section>
@@ -292,16 +298,16 @@ export default function Settings() {
         )}
 
         <Section title="Hakkında">
-          <Row icon="🌙" label="Nur Tasbih" >
+          <Row icon={<MoonIcon size={17} />} label="Nur Tasbih" >
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.2)' }}>v1.0.0</span>
           </Row>
           <Row icon="🇹🇷" label="Türkiye'de geliştirildi">
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.2)' }}>2025</span>
           </Row>
-          <Row icon="📖" label="Kuran: AlQuran Cloud API" >
+          <Row icon={<BookIcon size={17} />} label="Kuran: AlQuran Cloud API" >
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.2)' }}>Ücretsiz</span>
           </Row>
-          <Row icon="🎙" label="Ses: Mishary Al-Afasy" last>
+          <Row icon={<MicIcon size={17} />} label="Ses: Mishary Al-Afasy" last>
             <span style={{ fontFamily: "'DM Mono', monospace", fontSize: 10, color: 'rgba(255,255,255,0.2)' }}>Islamic Network</span>
           </Row>
         </Section>

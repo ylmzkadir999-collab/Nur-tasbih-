@@ -24,8 +24,8 @@
 ```
 Frontend  → React + Vite + Capacitor (Android)
 Backend   → Node.js + Express + SQLite
-Ödeme     → İyzico (Türkiye)
-AI        → Claude API (Anthropic)
+Ödeme     → Google Play Billing (uygulama içi abonelik)
+Reklam    → AdMob banner (varsayılan: test reklamları)
 Deploy    → Railway + Vercel
 ```
 
@@ -95,10 +95,20 @@ cd android && ./gradlew bundleRelease   # .aab üretir
 Release imzalama için `android/app/build.gradle` içinde `signingConfig` tanımlaman gerekir
 ([Capacitor dokümanı](https://capacitorjs.com/docs/android/deploying-to-google-play)).
 
-## 💰 Fiyatlandırma
+## 💰 Gelir Modeli
 
-- Ücretsiz (reklam destekli)
-- Premium ₺49/ay veya ₺349/yıl
+- **Ücretsiz** — AdMob banner reklam destekli
+- **Premium ₺39,99/ay** — Google Play aboneliği (`nur_premium_monthly`): premium temalar, reklamsız kullanım
+
+### Yayın öncesi yapılacaklar
+
+1. **AdMob**: [admob.google.com](https://admob.google.com)'dan uygulama + banner birimi oluştur.
+   - `android/app/src/main/res/values/strings.xml` → `admob_app_id` değerini gerçek App ID ile değiştir
+   - APK derlenirken `VITE_ADMOB_BANNER_ID` env değişkenini gerçek banner ID ile tanımla
+   - Bunlar yapılmazsa Google'ın **test reklamları** gösterilir (güvenli varsayılan)
+2. **Google Play Billing**: Play Console → Ürünler → Abonelikler altında
+   `nur_premium_monthly` kimlikli, ₺39,99/ay abonelik oluştur.
+   Uygulama içi satın alma ancak uygulama Play Console'a yüklendikten sonra test edilebilir.
 
 Ramazan 2026 · İstanbul 🇹🇷
 
