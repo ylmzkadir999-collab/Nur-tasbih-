@@ -86,14 +86,36 @@ cd android && ./gradlew assembleDebug
 
 Gereksinimler: Android Studio (veya Android SDK + JDK 21).
 
-### Play Store için imzalı sürüm
+### Play Store için imzalı AAB
 
-```bash
-cd android && ./gradlew bundleRelease   # .aab üretir
+İmza yapılandırması hazır. Repo'da şu 4 secret tanımlıysa
+(**Settings → Secrets and variables → Actions**) her push'ta APK'nın yanında
+imzalı `nur-tasbih-release-aab` artifact'i de üretilir:
+
+| Secret | İçerik |
+|---|---|
+| `KEYSTORE_BASE64` | Keystore dosyasının base64 hâli (`base64 -w0 upload.keystore`) |
+| `KEYSTORE_PASSWORD` | Keystore parolası |
+| `KEY_ALIAS` | Anahtar takma adı (ör. `nur-tasbih`) |
+| `KEY_PASSWORD` | Anahtar parolası |
+
+Çıkan `.aab` dosyası Play Console → Sürüm → Yeni sürüm ekranına yüklenir.
+
+Yerel derleme için `android/key.properties` dosyası oluştur (repoya girmez):
+
+```properties
+storeFile=/tam/yol/nur-tasbih-upload.keystore
+storePassword=...
+keyAlias=nur-tasbih
+keyPassword=...
 ```
 
-Release imzalama için `android/app/build.gradle` içinde `signingConfig` tanımlaman gerekir
-([Capacitor dokümanı](https://capacitorjs.com/docs/android/deploying-to-google-play)).
+```bash
+cd android && ./gradlew bundleRelease
+# çıktı: android/app/build/outputs/bundle/release/app-release.aab
+```
+
+> Her Play sürümünde `android/app/build.gradle` içindeki `versionCode`'u 1 artırmayı unutma.
 
 ## 💰 Gelir Modeli
 

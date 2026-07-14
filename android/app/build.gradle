@@ -1,5 +1,21 @@
 apply plugin: 'com.android.application'
 
+// ── Release imzalama ─────────────────────────────────────────────────────
+// İmza bilgileri iki kaynaktan okunur (öncelik sırasıyla):
+//   1. android/key.properties dosyası (yerel derleme — repoya COMMIT ETME)
+//   2. Ortam değişkenleri (CI): KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+// Hiçbiri yoksa release imzasız derlenir (Play'e yüklenemez ama derleme kırılmaz).
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def signStoreFile = keystoreProperties['storeFile'] ?: System.getenv('KEYSTORE_FILE')
+def signStorePass = keystoreProperties['storePassword'] ?: System.getenv('KEYSTORE_PASSWORD')
+def signKeyAlias  = keystoreProperties['keyAlias'] ?: System.getenv('KEY_ALIAS')
+def signKeyPass   = keystoreProperties['keyPassword'] ?: System.getenv('KEY_PASSWORD')
+def hasSigning    = signStoreFile && signStorePass && signKeyAlias && signKeyPass
+
 android {
     namespace "com.nurtasbih.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -16,10 +32,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasSigning) {
+            release {
+                storeFile file(signStoreFile)
+                storePassword signStorePass
+                keyAlias signKeyAlias
+                keyPassword signKeyPass
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
