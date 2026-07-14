@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nur Tasbih</string>
+    <string name="title_activity_main">Nur Tasbih</string>
+    <string name="package_name">com.nurtasbih.app</string>
+    <string name="custom_url_scheme">com.nurtasbih.app</string>
+    <!-- AdMob: Google'ın resmi TEST uygulama kimliği.
+         Yayına çıkmadan önce AdMob panelinden alınan gerçek kimlikle değiştirin. -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

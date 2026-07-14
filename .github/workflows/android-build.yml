@@ -1,0 +1,125 @@
+name: 🤖 Android APK Build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: 📱 APK Derle
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 21 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları yükle
+        run: npm ci --prefer-offline
+
+      - name: Web build al
+        env:
+          # Repo Settings → Variables altında VITE_API_URL tanımlarsan o kullanılır
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.nurtasbih.com' }}
+        run: npm run build
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: Debug APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK'yı yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: nur-tasbih-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+  # ─────────────────────────────────────────────
+  # Play Store için imzalı AAB
+  # KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+  # secret'ları tanımlı değilse bu iş sessizce atlanır.
+  # ─────────────────────────────────────────────
+  build-aab:
+    name: 📦 İmzalı AAB Derle (Play Store)
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+
+    steps:
+      - name: Secret kontrolü
+        if: env.HAS_KEYSTORE != 'true'
+        run: echo "::notice::KEYSTORE_BASE64 secret'ı tanımlı değil — imzalı AAB atlandı. README'deki imzalama adımlarına bak."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_KEYSTORE == 'true'
+
+      - name: Node.js kur
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 21 kur
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları yükle
+        if: env.HAS_KEYSTORE == 'true'
+        run: npm ci --prefer-offline
+
+      - name: Web build al
+        if: env.HAS_KEYSTORE == 'true'
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://api.nurtasbih.com' }}
+          VITE_ADMOB_BANNER_ID: ${{ vars.VITE_ADMOB_BANNER_ID }}
+        run: npm run build
+
+      - name: Capacitor sync
+        if: env.HAS_KEYSTORE == 'true'
+        run: npx cap sync android
+
+      - name: Keystore'u hazırla
+        if: env.HAS_KEYSTORE == 'true'
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+
+      - name: İmzalı AAB derle
+        if: env.HAS_KEYSTORE == 'true'
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - name: AAB'yi yükle
+        if: env.HAS_KEYSTORE == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nur-tasbih-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 90

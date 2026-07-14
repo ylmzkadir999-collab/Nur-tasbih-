@@ -57,7 +57,7 @@ app.use('/api/auth',      require('./routes/auth'));
 app.use('/api/tasbih',    require('./routes/tasbih'));
 app.use('/api/quran',     require('./routes/quran'));
 app.use('/api/subscribe', require('./routes/subscription'));
-app.use('/api/payment',   require('./routes/payment'));
+// Ödeme Google Play Billing üzerinden uygulama içinde yapılır (iyzico kaldırıldı)
 
 // GET /api/subscription-status  (alias — inline to avoid Express router re-dispatch bug)
 const { authenticate } = require('./middleware/auth');
@@ -118,10 +118,6 @@ if (process.env.NODE_ENV === 'production' || process.env.RAILWAY_ENVIRONMENT) {
   const errs = [];
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'dev-secret-change-in-production')
     errs.push('JWT_SECRET production değeri ayarlanmamış');
-  if (!process.env.IYZICO_API_KEY || process.env.IYZICO_API_KEY === 'sandbox-api-key')
-    errs.push('IYZICO_API_KEY ayarlanmamış');
-  if (!process.env.IYZICO_SECRET_KEY || process.env.IYZICO_SECRET_KEY === 'sandbox-secret-key')
-    errs.push('IYZICO_SECRET_KEY ayarlanmamış');
   if (errs.length) {
     errs.forEach(e => process.stderr.write('⚠️  ' + e + '\n'));
   }

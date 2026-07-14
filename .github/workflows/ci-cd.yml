@@ -33,7 +33,7 @@ jobs:
         run: |
           node --check server.js      && echo "✅ server.js"
           node --check routes/auth.js && echo "✅ routes/auth.js"
-          node --check routes/payment.js && echo "✅ routes/payment.js"
+          node --check routes/subscription.js && echo "✅ routes/subscription.js"
           node --check routes/tasbih.js && echo "✅ routes/tasbih.js"
           node --check database.js    && echo "✅ database.js"
           node --check middleware/auth.js && echo "✅ middleware/auth.js"
@@ -46,9 +46,6 @@ jobs:
           DB_PATH: ./test_ci.db
           FRONTEND_URL: http://localhost:5173
           BACKEND_URL: http://localhost:3099
-          IYZICO_API_KEY: sandbox-api-key
-          IYZICO_SECRET_KEY: sandbox-secret-key
-          IYZICO_URI: https://sandbox-api.iyzipay.com
         run: |
           # Sunucuyu arka planda başlat
           node server.js &
@@ -79,9 +76,9 @@ jobs:
             -H "Authorization: Bearer $TOKEN")
           echo "$ME" | grep -q '"email"' && echo "✅ /me OK" || (echo "❌ /me: $ME" && kill $SERVER_PID && exit 1)
 
-          # Payment plans
-          PLANS=$(curl -s http://localhost:3099/api/payment/plans)
-          echo "$PLANS" | grep -q 'monthly' && echo "✅ /payment/plans OK" || (echo "❌ /plans: $PLANS" && kill $SERVER_PID && exit 1)
+          # Subscription status
+          SUB=$(curl -s http://localhost:3099/api/subscribe/status -H "Authorization: Bearer $TOKEN")
+          echo "$SUB" | grep -q 'subscription_status' && echo "✅ /subscribe/status OK" || (echo "❌ /subscribe/status: $SUB" && kill $SERVER_PID && exit 1)
 
           kill $SERVER_PID
           echo ""

@@ -1,0 +1,21 @@
+# Bağımlılıklar
+node_modules/
+
+# Build çıktıları
+dist/
+
+# Veritabanı
+*.db
+*.db-journal
+
+# Loglar
+*.log
+logs/
+
+# İmzalama sırları — ASLA commit'leme
+*.keystore
+*.jks
+key.properties
+
+# İşletim sistemi
+.DS_Store
